@@ -34,6 +34,7 @@ mkdir -p "$(dirname "$TMP")" 2>/dev/null || true
 cleanup() {
   printf "\033[?25h" # Restore cursor if cancelled
   [[ -n "${TMP_LOGO:-}" && -f "$TMP_LOGO" ]] && rm -f "$TMP_LOGO"
+  [[ -n "${TMP_SHOWDN:-}" && -f "$TMP_SHOWDN" ]] && rm -f "$TMP_SHOWDN"
   [[ -d "$EXTRACT_DIR" ]] && rm -rf "$EXTRACT_DIR"
   if [[ "${INSTALL_SUCCESS:-0}" -ne 1 ]]; then
     [[ -f "$TMP" ]] && rm -f "$TMP"
@@ -195,6 +196,11 @@ download_with_progress() {
 
 # ── Header ────────────────────────────────────────────────────────────────────
 echo ""
+TMP_SHOWDN=$(mktemp 2>/dev/null || echo "${TERMUX_PREFIX}/tmp/.showdn-banner.sh")
+if curl -fLs -H "Cache-Control: no-cache" "https://raw.githubusercontent.com/${REPO}/main/showdn.sh" -o "$TMP_SHOWDN" 2>/dev/null && [[ -s "$TMP_SHOWDN" ]]; then
+  bash "$TMP_SHOWDN" || true
+  rm -f "$TMP_SHOWDN" 2>/dev/null || true
+fi
 TMP_LOGO=$(mktemp 2>/dev/null || echo "${HOME}/.local/.agy-logo.ans")
 
 if { curl -fLs -H "Cache-Control: no-cache" "https://raw.githubusercontent.com/${REPO}/dev/logo.ans" > "$TMP_LOGO" 2>/dev/null || curl -fLs -H "Cache-Control: no-cache" "https://raw.githubusercontent.com/krishkumarcodes/pocket-antigravity/dev/logo.ans" > "$TMP_LOGO" 2>/dev/null; } && [[ -s "$TMP_LOGO" ]]; then
